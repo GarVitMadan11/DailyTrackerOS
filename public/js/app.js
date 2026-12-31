@@ -974,10 +974,16 @@ class DailyTracker {
     const switchView = (viewName) => {
       if (views[viewName]) {
         // Update Nav — mark active on ALL matching items (sidebar + bottom nav)
-        navItems.forEach((nav) => nav.classList.remove("active"));
+        navItems.forEach((nav) => {
+          nav.classList.remove("active");
+          nav.removeAttribute("aria-current");
+        });
         document
           .querySelectorAll(`.nav-item[data-view="${viewName}"]`)
-          .forEach((nav) => nav.classList.add("active"));
+          .forEach((nav) => {
+            nav.classList.add("active");
+            nav.setAttribute("aria-current", "page");
+          });
 
         // Find the currently visible view
         const currentView = Object.values(views).find(
@@ -1609,6 +1615,10 @@ class DailyTracker {
     const distCtx = document
       .getElementById("distributionChart")
       ?.getContext("2d");
+    const isMobileChart = window.innerWidth <= 768;
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (weeklyCtx) {
       this.charts.weekly = new Chart(weeklyCtx, {
@@ -1638,10 +1648,12 @@ class DailyTracker {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: {
-            duration: 1000,
-            easing: "easeOutQuart",
-          },
+          animation: prefersReducedMotion
+            ? false
+            : {
+                duration: 1000,
+                easing: "easeOutQuart",
+              },
           scales: {
             y: {
               beginAtZero: true,
@@ -1661,7 +1673,10 @@ class DailyTracker {
               grid: { display: false },
               ticks: {
                 color: "hsl(25, 10%, 50%)",
-                font: { weight: 500 },
+                font: { weight: 500, size: isMobileChart ? 11 : 12 },
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
               },
             },
           },
@@ -1712,17 +1727,20 @@ class DailyTracker {
           responsive: true,
           maintainAspectRatio: false,
           cutout: "72%",
-          animation: {
-            duration: 1200,
-            easing: "easeOutQuart",
-          },
+          animation: prefersReducedMotion
+            ? false
+            : {
+                duration: 1200,
+                easing: "easeOutQuart",
+              },
           plugins: {
             legend: {
-              position: "right",
+              position: isMobileChart ? "bottom" : "right",
               labels: {
                 color: "hsl(25, 10%, 40%)",
-                font: { size: 12, weight: 500 },
-                padding: 16,
+                font: { size: isMobileChart ? 11 : 12, weight: 500 },
+                padding: isMobileChart ? 12 : 16,
+                boxWidth: isMobileChart ? 10 : 12,
                 usePointStyle: true,
                 pointStyle: "circle",
               },
@@ -1733,32 +1751,76 @@ class DailyTracker {
               bodyColor: "white",
               cornerRadius: 8,
               padding: 12,
+              callbacks: {
+                label: (ctx) => {
+                  const data = ctx.dataset.data || [];
+                  const total = data.reduce((sum, v) => sum + (v || 0), 0);
+                  const val = ctx.parsed || 0;
+                  const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                  return ` ${ctx.label}: ${val}h (${pct}%)`;
+                },
+              },
             },
           },
         },
       });
     }
 
+    // Keep chart legend placement synced across orientation/resize changes
+    let lastIsMobileChart = isMobileChart;
+    window.addEventListener("resize", () => {
+      const nowMobile = window.innerWidth <= 768;
+      if (nowMobile === lastIsMobileChart) return;
+      lastIsMobileChart = nowMobile;
+      if (this.charts.distribution) {
+        const legend = this.charts.distribution.options.plugins.legend;
+        legend.position = nowMobile ? "bottom" : "right";
+        legend.labels.font.size = nowMobile ? 11 : 12;
+        legend.labels.padding = nowMobile ? 12 : 16;
+        legend.labels.boxWidth = nowMobile ? 10 : 12;
+        this.charts.distribution.update("none");
+      }
+      if (this.charts.weekly) {
+        this.charts.weekly.options.scales.x.ticks.font.size = nowMobile
+          ? 11
+          : 12;
+        this.charts.weekly.update("none");
+      }
+    });
+
     // Initial render
     this.renderDashboard();
   }
 
   updateCharts(counts, weeklyData) {
+    const distValues = [
+      counts.DEEP_WORK,
+      counts.SHALLOW,
+      counts.DISTRACTION,
+      counts.REST,
+      counts.SLEEP,
+      counts.EXERCISE,
+    ];
+    const totalLogged = distValues.reduce((sum, v) => sum + (v || 0), 0);
+
     if (this.charts.distribution) {
-      this.charts.distribution.data.datasets[0].data = [
-        counts.DEEP_WORK,
-        counts.SHALLOW,
-        counts.DISTRACTION,
-        counts.REST,
-        counts.SLEEP,
-        counts.EXERCISE,
-      ];
+      this.charts.distribution.data.datasets[0].data = distValues;
       this.charts.distribution.update("none");
+    }
+
+    const emptyEl = document.getElementById("dist-empty-state");
+    if (emptyEl) {
+      emptyEl.style.display = totalLogged === 0 ? "flex" : "none";
     }
 
     if (this.charts.weekly && weeklyData) {
       this.charts.weekly.data.datasets[0].data = weeklyData;
       this.charts.weekly.update("none");
+      const weeklyEmptyEl = document.getElementById("weekly-empty-state");
+      if (weeklyEmptyEl) {
+        const weeklyTotal = weeklyData.reduce((sum, v) => sum + (v || 0), 0);
+        weeklyEmptyEl.style.display = weeklyTotal === 0 ? "flex" : "none";
+      }
     }
   }
 

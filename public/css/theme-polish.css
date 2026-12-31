@@ -313,27 +313,27 @@ body,
 
 @media (max-width: 768px) {
   .mobile-more-btn {
-    position: fixed;
-    top: max(12px, env(safe-area-inset-top, 12px));
-    right: 12px;
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top, 16px));
+    right: 14px;
     width: 40px;
     height: 40px;
     border-radius: 12px;
     border: 1px solid hsl(var(--glass-border, 38 25% 86%));
-    background: rgba(255, 252, 248, 0.9);
+    background: rgba(255, 252, 248, 0.92);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     color: inherit;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-    z-index: 900;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    z-index: 40;
     cursor: pointer;
   }
 
   [data-theme="dark"] .mobile-more-btn {
-    background: rgba(22, 25, 34, 0.9);
+    background: rgba(22, 25, 34, 0.92);
     border-color: rgba(255, 255, 255, 0.12);
   }
 }
@@ -429,11 +429,35 @@ body {
 
 @media (max-width: 768px) {
   .main-content {
+    position: relative !important;
     width: 100% !important;
     max-width: 100% !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
+    padding-top: max(1.25rem, env(safe-area-inset-top, 1.25rem)) !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
     overflow-x: hidden !important;
+  }
+
+  /* Prevent mobile auto-zoom on form field focus */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  input[type="url"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Contain scroll inside mobile sheets/modals */
+  .modal-content,
+  .mobile-more-sheet,
+  .mobile-more-sheet-body,
+  .voice-sheet {
+    overscroll-behavior-y: contain;
   }
 
   #mobile-bottom-nav {
@@ -448,29 +472,59 @@ body {
 
   .mobile-bottom-nav .bottom-nav-item {
     min-width: 0 !important;
+    min-height: 48px !important;
     flex: 1 1 0 !important;
   }
 
-  .mobile-more-btn {
-    right: 14px !important;
+  .mobile-bottom-nav .bottom-nav-item span {
+    font-size: 0.6875rem !important;
   }
 
+  .mobile-more-btn {
+    right: 16px !important;
+  }
+
+  /* Reset negative margins injected by style.css horizontal-scroll override */
   #quick-stats {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.6rem !important;
+    gap: 0.75rem !important;
     width: 100% !important;
+    margin: 1rem 0 0 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Deduplicate Day Streak & Tasks Done (already in the 4-card KPI grid below) */
+  #quick-stats .quick-stat:nth-child(2),
+  #quick-stats .quick-stat:nth-child(3) {
+    display: none !important;
+  }
+
+  /* Avoid duplicate voice button alongside the center bottom-nav mic FAB */
+  .audio-briefing-card .briefing-speak-btn {
+    display: none !important;
   }
 
   #quick-stats .quick-stat {
     min-width: 0 !important;
-    padding: 0.65rem 0.75rem !important;
-    gap: 0.55rem !important;
+    padding: 0.75rem !important;
+    gap: 0.6rem !important;
+    align-items: center !important;
+  }
+
+  #quick-stats .quick-stat-label {
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .page-header {
+    margin-bottom: 1.25rem !important;
   }
 
   .page-header h1 {
     font-size: 1.45rem !important;
-    padding-right: 44px;
+    padding-right: 48px;
     line-height: 1.25;
   }
 
@@ -500,18 +554,69 @@ body {
     display: none !important;
   }
 
-  #view-dashboard .grid.md\:grid-cols-4,
-  #view-dashboard .grid {
+  /* Keep ONLY the 4 KPI stat cards as a 2x2 grid */
+  #view-dashboard .grid.md\:grid-cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.65rem !important;
+    gap: 0.75rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  /* Stack Charts (md:grid-cols-2) and Quick Actions (md:grid-cols-3) full-width */
+  #view-dashboard .grid.md\:grid-cols-2,
+  #view-dashboard .grid.md\:grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .chart-card {
+    padding: 1rem !important;
+  }
+
+  .chart-card h3 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    font-size: 1rem !important;
+    line-height: 1.3 !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .chart-card > div[style*="height: 280px"] {
+    height: 230px !important;
+    width: 100% !important;
+  }
+
+  .chart-card:has(#distributionChart) > div[style*="height: 280px"] {
+    height: 265px !important;
   }
 
   .stat-card {
     padding: 0.9rem !important;
   }
 
+  .stat-header {
+    gap: 0.5rem !important;
+    align-items: flex-start !important;
+  }
+
+  .stat-header .stat-label {
+    min-width: 0 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .stat-header .stat-icon {
+    flex-shrink: 0 !important;
+  }
+
   .stat-value {
     font-size: 1.5rem !important;
+  }
+
+  .stat-subtitle {
+    font-size: 0.74rem !important;
+    line-height: 1.3 !important;
   }
 
   .settings-accordion-body {
@@ -591,8 +696,10 @@ body {
 
   .hour-box .hour-label,
   .hour-box .hour-time {
-    min-width: 56px !important;
-    font-size: 0.75rem !important;
+    min-width: 4.5rem !important;
+    width: 4.5rem !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
   }
 
   .hour-box .hour-badge,
@@ -600,5 +707,106 @@ body {
     font-size: 0.65rem !important;
     padding: 2px 6px !important;
     flex-shrink: 0 !important;
+  }
+
+  /* Fix Daily legend clipping (override style.css nowrap + negative margins) */
+  .daily-legend {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0.65rem 0.75rem !important;
+    gap: 0.5rem 0.85rem !important;
+    justify-content: flex-start !important;
+  }
+
+  /* Keep Daily header card corner clear of top-right .mobile-more-btn */
+  #view-daily .view-hero-card,
+  #view-tasks .view-hero-card,
+  #view-goals .view-hero-card,
+  #view-schedule .view-hero-card,
+  #view-assistant .view-hero-card,
+  #view-analytics .view-hero-card,
+  #view-focus .view-hero-card,
+  #view-achievements .view-hero-card,
+  #view-settings .view-hero-card {
+    padding-right: 52px !important;
+  }
+
+  /* Hide redundant floating + button on mobile Tasks (overlaps empty state & duplicates + New Task) */
+  .task-fab {
+    display: none !important;
+  }
+}
+
+/* --- Chart empty state (Time Distribution when 0h logged) --- */
+.chart-empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  color: hsl(var(--foreground-muted, 25 10% 50%));
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.chart-empty-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 14px dashed hsl(var(--glass-border, 38 25% 86%));
+  opacity: 0.85;
+}
+
+.weekly-empty-state {
+  padding-bottom: 24px;
+  padding-left: 2.25rem;
+  font-size: 0.78rem;
+}
+
+.weekly-empty-state span {
+  background: hsl(var(--background, 36 45% 97%) / 0.88);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px dashed hsl(var(--glass-border, 38 25% 86%));
+}
+
+[data-theme="dark"] .weekly-empty-state span {
+  background: rgba(20, 22, 30, 0.85);
+}
+
+@media (max-width: 768px) {
+  /* Offset empty ring upward so it sits centered above the bottom legend */
+  .chart-empty-state {
+    padding-bottom: 58px;
+  }
+
+  .chart-empty-ring {
+    width: 84px;
+    height: 84px;
+    border-width: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .stat-card .stat-change {
+    font-size: 0.68rem !important;
+    padding: 0.15rem 0.4rem !important;
+  }
+
+  .stat-card .stat-subtitle {
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+  }
+
+  .stat-card > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: nowrap;
   }
 }

@@ -11,6 +11,7 @@
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#D97741" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="pyTron" />
@@ -35,9 +36,9 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- PDF Export Libraries -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- PDF Export Libraries (deferred so they don't block initial render) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 
 <body>
@@ -283,8 +284,11 @@
                 <i data-lucide="bar-chart-3"></i>
                 Weekly Focus Overview
               </h3>
-              <div style="height: 280px">
+              <div class="weekly-chart-wrap" style="position: relative; height: 280px">
                 <canvas id="weeklyChart"></canvas>
+                <div class="chart-empty-state weekly-empty-state" id="weekly-empty-state" aria-hidden="true">
+                  <span>Log deep work hours to see weekly trends</span>
+                </div>
               </div>
             </div>
 
@@ -294,13 +298,18 @@
                 <i data-lucide="pie-chart"></i>
                 Time Distribution
               </h3>
-              <div style="
+              <div class="dist-chart-wrap" style="
+                    position: relative;
                     height: 280px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
                   ">
                 <canvas id="distributionChart"></canvas>
+                <div class="chart-empty-state" id="dist-empty-state" aria-hidden="true">
+                  <div class="chart-empty-ring"></div>
+                  <span>No hours logged yet</span>
+                </div>
               </div>
             </div>
           </div>

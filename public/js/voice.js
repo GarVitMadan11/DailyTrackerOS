@@ -286,7 +286,7 @@
           <div class="briefing-kicker">Daily Audio Briefing</div>
           <div class="briefing-title">Hear today's schedule, meetings & Top 3 goals</div>
         </div>
-        <button type="button" class="briefing-speak-btn" id="briefing-cmd-btn">
+        <button type="button" class="briefing-speak-btn" id="briefing-cmd-btn" aria-label="Speak voice command">
           <i data-lucide="mic"></i>
           <span>Speak</span>
         </button>
