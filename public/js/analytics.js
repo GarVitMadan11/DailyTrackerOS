@@ -430,10 +430,12 @@ class AnalyticsManager {
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            position: "right",
+            position: window.innerWidth <= 768 ? "bottom" : "right",
             labels: {
               color: "hsl(var(--foreground-muted))",
-              boxWidth: 12,
+              boxWidth: window.innerWidth <= 768 ? 10 : 12,
+              padding: window.innerWidth <= 768 ? 12 : 16,
+              font: { size: window.innerWidth <= 768 ? 11 : 12 },
             },
           },
         },

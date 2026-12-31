@@ -300,7 +300,7 @@
           </div>
 
           <div class="chat-input-bar">
-            <input class="os-input" id="chat-text-input" placeholder="Ask about your day, goals, or YouTube/Udemy courses..." />
+            <input class="os-input" id="chat-text-input" placeholder="Ask anything..." />
             <button class="os-btn-sm" id="chat-mic-btn" title="Voice input">🎤</button>
             <button class="os-btn-sm primary" id="chat-send-btn">Send</button>
           </div>

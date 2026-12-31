@@ -1,5 +1,5 @@
 // pyTron / DailyTrackerOS Service Worker
-const CACHE_NAME = 'pytron-v36';
+const CACHE_NAME = 'pytron-v38';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
