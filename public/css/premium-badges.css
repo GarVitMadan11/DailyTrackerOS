@@ -1,30 +1,365 @@
-/* PREMIUM BADGE UI OVERRIDES */
+/* REFINED ACHIEVEMENTS & BESPOKE MEDALLION UI */
 
-/* 1. Modal Header */
-.badge-modal-header {
-  padding: 1.5rem 2rem !important; /* var(--space-6) var(--space-8) */
-  background: hsl(var(--background)) !important;
-  border-bottom: 1px solid hsl(var(--border));
-  display: flex !important;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky !important;
-  top: 0;
-  z-index: 50;
-}
-
-.badge-modal-header h2 {
-  font-size: 1.5rem !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.02em;
-  color: hsl(var(--foreground));
+.ach-rank-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 0 !important;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 1.25rem 1.5rem;
+  border-radius: 20px;
+  background: linear-gradient(135deg, hsl(var(--color-primary, 21 67% 55%) / 0.14), rgba(245, 158, 11, 0.08));
+  border: 1px solid hsl(var(--color-primary, 21 67% 55%) / 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
-/* Close Button */
+[data-theme="dark"] .ach-rank-card {
+  background: linear-gradient(135deg, rgba(217, 119, 65, 0.2), rgba(139, 92, 246, 0.12));
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ach-rank-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ach-rank-emblem {
+  filter: drop-shadow(0 6px 14px rgba(217, 119, 65, 0.35));
+  flex-shrink: 0;
+}
+
+.ach-rank-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+}
+
+.ach-rank-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ach-rank-sub {
+  font-size: 0.82rem;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+  margin-top: 0.15rem;
+}
+
+.ach-rank-meter {
+  flex: 1;
+  min-width: 200px;
+  max-width: 340px;
+}
+
+.ach-rank-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.ach-rank-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(120, 120, 130, 0.2);
+  overflow: hidden;
+}
+
+.ach-rank-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, hsl(var(--color-primary, 21 67% 55%)), #f59e0b, #fde047);
+  transition: width 0.5s ease;
+}
+
+/* Status Filter Chips */
+.ach-status-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin: -0.75rem 0 1.25rem;
+  flex-wrap: wrap;
+}
+
+.ach-status-btn {
+  padding: 0.38rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid hsl(var(--glass-border, 38 25% 85%));
+  background: transparent;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ach-status-btn.active {
+  background: hsl(var(--foreground, 24 10% 15%));
+  color: hsl(var(--background, 36 45% 96%));
+  border-color: transparent;
+}
+
+/* Badge Grid */
+.badges-showcase-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)) !important;
+  gap: 1.1rem !important;
+}
+
+@media (max-width: 520px) {
+  .badges-showcase-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Badge Card */
+.ach-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem;
+  border-radius: 20px;
+  background: hsl(var(--card, 0 0% 100%) / 0.92);
+  border: 1px solid hsl(var(--glass-border, 38 25% 88%));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  animation: achFadeUp 0.4s ease both;
+}
+
+[data-theme="dark"] .ach-card {
+  background: rgba(28, 29, 36, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+@keyframes achFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ach-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.12);
+}
+
+.ach-card-glow {
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 150px;
+  pointer-events: none;
+  opacity: 0.45;
+  filter: blur(28px);
+}
+
+.ach-card[data-rarity="common"] .ach-card-glow { background: radial-gradient(circle, rgba(205, 139, 91, 0.5), transparent 70%); }
+.ach-card[data-rarity="rare"] .ach-card-glow { background: radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%); }
+.ach-card[data-rarity="epic"] .ach-card-glow { background: radial-gradient(circle, rgba(192, 132, 252, 0.55), transparent 70%); }
+.ach-card[data-rarity="legendary"] .ach-card-glow { background: radial-gradient(circle, rgba(250, 204, 21, 0.65), transparent 70%); }
+
+.ach-card.unlocked[data-rarity="legendary"] { border-color: rgba(250, 204, 21, 0.55); }
+.ach-card.unlocked[data-rarity="epic"] { border-color: rgba(192, 132, 252, 0.5); }
+.ach-card.unlocked[data-rarity="rare"] { border-color: rgba(56, 189, 248, 0.48); }
+.ach-card.unlocked[data-rarity="common"] { border-color: rgba(205, 139, 91, 0.45); }
+
+.ach-card-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.ach-rarity-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+
+.ach-rarity-pill.rarity-common { background: rgba(205, 139, 91, 0.18); color: #9a5b2e; }
+.ach-rarity-pill.rarity-rare { background: rgba(56, 189, 248, 0.18); color: #0284c7; }
+.ach-rarity-pill.rarity-epic { background: rgba(192, 132, 252, 0.2); color: #7e22ce; }
+.ach-rarity-pill.rarity-legendary { background: rgba(250, 204, 21, 0.24); color: #b45309; }
+
+[data-theme="dark"] .ach-rarity-pill.rarity-common { color: #f0c29e; }
+[data-theme="dark"] .ach-rarity-pill.rarity-rare { color: #7dd3fc; }
+[data-theme="dark"] .ach-rarity-pill.rarity-epic { color: #d8b4fe; }
+[data-theme="dark"] .ach-rarity-pill.rarity-legendary { color: #fde047; }
+
+.ach-xp-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+}
+
+.ach-medallion-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 98px;
+  margin: 0.15rem 0 0.75rem;
+}
+
+.ach-medallion-halo {
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 72%);
+  pointer-events: none;
+}
+
+.ach-card.locked .badge-medallion-svg {
+  filter: grayscale(0.82) saturate(0.35) opacity(0.68);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.ach-card.locked:hover .badge-medallion-svg {
+  filter: grayscale(0.35) saturate(0.75) opacity(0.92);
+  transform: scale(1.04);
+}
+
+.ach-card.unlocked .badge-medallion-svg {
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+  transition: transform 0.25s ease;
+}
+
+.ach-card.unlocked:hover .badge-medallion-svg {
+  transform: scale(1.08) rotate(-2deg);
+}
+
+.ach-check-seal,
+.ach-lock-seal {
+  position: absolute;
+  bottom: 6px;
+  right: calc(50% - 42px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.ach-check-seal {
+  background: #10b981;
+  color: #fff;
+}
+
+.ach-lock-seal {
+  background: #3f3f46;
+  color: #e4e4e7;
+}
+
+.ach-check-seal svg,
+.ach-lock-seal svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ach-card-body {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  flex: 1;
+}
+
+.ach-card-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  margin: 0 0 0.25rem;
+}
+
+.ach-card-desc {
+  font-size: 0.8rem;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+  margin: 0;
+  line-height: 1.38;
+}
+
+.ach-card-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--glass-border, 38 25% 90%));
+}
+
+[data-theme="dark"] .ach-card-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.ach-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+  margin-bottom: 0.38rem;
+}
+
+.ach-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(120, 120, 130, 0.18);
+  overflow: hidden;
+}
+
+.ach-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s ease;
+}
+
+.ach-progress-fill.rarity-common { background: linear-gradient(90deg, #cd8b5b, #8a5634); }
+.ach-progress-fill.rarity-rare { background: linear-gradient(90deg, #38bdf8, #1d4ed8); }
+.ach-progress-fill.rarity-epic { background: linear-gradient(90deg, #c084fc, #7e22ce); }
+.ach-progress-fill.rarity-legendary { background: linear-gradient(90deg, #fde047, #ea580c); }
+
+.ach-unlocked-chip {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.ach-unlocked-chip svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ach-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: hsl(var(--foreground-muted, 24 10% 45%));
+}
+
+.badge-unlock-medallion {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(0 12px 24px rgba(250, 204, 21, 0.35));
+}
+
+/* Modal Header & Close */
 .badge-modal-close {
   background: transparent;
   border: none;
@@ -35,107 +370,6 @@
   align-items: center;
   justify-content: center;
   color: hsl(var(--foreground-muted));
-  transition: all 0.2s;
   width: 36px;
   height: 36px;
-}
-
-.badge-modal-close:hover {
-  background: hsl(var(--surface));
-  color: hsl(var(--foreground));
-}
-
-/* 2. Stats Dashboard */
-.badge-modal-stats {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 2rem !important;
-  padding: 2rem !important;
-  background: linear-gradient(to bottom, hsl(var(--surface)), hsl(var(--background))) !important;
-  border-bottom: 1px solid hsl(var(--border));
-}
-
-.badge-stat {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: relative;
-  text-align: center;
-  background: none !important;
-  border: none !important;
-  padding: 0 !important;
-}
-
-/* Vertical divider between stats */
-.badge-stat:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  right: -1rem;
-  top: 20%;
-  height: 60%;
-  width: 1px;
-  background: hsl(var(--border));
-}
-
-.badge-stat-value {
-  font-size: 2.5rem !important;
-  font-weight: 800 !important;
-  line-height: 1;
-  margin-bottom: 0.5rem !important;
-  background: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--foreground-muted)) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: hsl(var(--foreground)); /* Fallback */
-  display: block !important;
-}
-
-.badge-stat-label {
-  font-size: 0.75rem !important;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-weight: 700 !important;
-  color: hsl(var(--foreground-muted)) !important;
-}
-
-/* 3. Category Tabs */
-.badge-categories {
-  display: flex !important;
-  justify-content: center !important;
-  gap: 0.75rem !important;
-  padding: 1rem !important;
-  background: hsl(var(--background)) !important;
-  border-bottom: 1px solid hsl(var(--border)) !important;
-  position: sticky !important;
-  top: 73px; /* Stick below header */
-  z-index: 40;
-  flex-wrap: wrap;
-}
-
-.badge-category-btn {
-  padding: 8px 20px !important;
-  border-radius: 999px !important;
-  font-size: 0.85rem !important;
-  font-weight: 600 !important;
-  border: 1px solid transparent !important;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: unset !important;
-}
-
-.badge-category-btn.active {
-  background: hsl(var(--foreground)) !important;
-  color: hsl(var(--background)) !important;
-  box-shadow: var(--shadow-md);
-}
-
-.badge-category-btn:not(.active) {
-  background: transparent !important;
-  color: hsl(var(--foreground-muted)) !important;
-}
-
-.badge-category-btn:not(.active):hover {
-  background: hsl(var(--surface)) !important;
-  color: hsl(var(--foreground)) !important;
 }

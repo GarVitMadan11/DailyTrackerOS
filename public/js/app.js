@@ -461,23 +461,18 @@ class DailyTracker {
     if (welcomeEl) welcomeEl.textContent = userName;
     if (sidebarNameEl) sidebarNameEl.textContent = userName;
 
-    // Handle avatar
-    if (avatarStyle === "initials") {
-      // Show initial, hide image
-      if (userInitialEl) {
-        userInitialEl.textContent = userName.charAt(0).toUpperCase();
-        userInitialEl.style.display = "flex";
-      }
-      if (avatarImg) avatarImg.style.display = "none";
-    } else {
-      // Show generated avatar image with style-specific parameters
-      if (userInitialEl) userInitialEl.style.display = "none";
-      if (avatarImg) {
-        const avatarUrl = this.getAvatarUrl(avatarStyle, userName);
-        avatarImg.src = avatarUrl;
-        avatarImg.style.display = "block";
-      }
+    // Handle bespoke SVG avatars (100% offline, sharp at any DPR)
+    const svgAvatar = this.getAvatarSVG(avatarStyle, userName);
+    if (userInitialEl) {
+      userInitialEl.innerHTML = svgAvatar;
+      userInitialEl.style.display = "flex";
     }
+    if (avatarImg) avatarImg.style.display = "none";
+
+    // Refresh Settings avatar previews live
+    document.querySelectorAll("[data-avatar-preview]").forEach((el) => {
+      el.innerHTML = this.getAvatarSVG(el.dataset.avatarPreview, userName);
+    });
 
     // Update greeting based on time of day
     const hour = new Date().getHours();
@@ -492,21 +487,27 @@ class DailyTracker {
     }
   }
 
+  getAvatarSVG(style, name) {
+    const ch = String(name || "U").trim().charAt(0).toUpperCase() || "U";
+    const uid = `av_${style}_${Math.random().toString(36).slice(2, 6)}`;
+    switch (style) {
+      case "aurora":
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#${uid})"/><circle cx="32" cy="24" r="10.5" fill="rgba(255,255,255,0.92)"/><path d="M14 54c2.8-10.5 10-16 18-16s15.2 5.5 18 16" fill="rgba(255,255,255,0.92)"/></svg>`;
+      case "architect":
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="32" fill="#181b24"/><circle cx="32" cy="32" r="24" fill="#232838"/><rect x="18" y="16" width="28" height="20" rx="10" fill="#d97741"/><polygon points="10,60 32,36 54,60" fill="#f59e0b"/><circle cx="44" cy="18" r="5" fill="#fde047"/></svg>`;
+      case "minimal":
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="32" fill="#f5efe6"/><circle cx="32" cy="23" r="9.5" fill="none" stroke="#2c2420" stroke-width="3"/><path d="M15 52c2.5-9.5 9.2-14.5 17-14.5S46.5 42.5 49 52" fill="none" stroke="#2c2420" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="17" r="4" fill="#d97741"/></svg>`;
+      case "cyber":
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="64" height="64" rx="32" fill="url(#${uid})"/><polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="none" stroke="#38bdf8" stroke-width="2.5"/><rect x="19" y="25" width="26" height="9" rx="4.5" fill="#38bdf8"/><circle cx="32" cy="43" r="4" fill="#f472b6"/></svg>`;
+      case "solar":
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><rect width="64" height="64" rx="32" fill="url(#${uid})"/><circle cx="32" cy="32" r="14" fill="rgba(255,255,255,0.92)"/><text x="32" y="38.5" text-anchor="middle" font-size="18" font-weight="800" fill="#b45309" font-family="system-ui,sans-serif">${ch}</text></svg>`;
+      default:
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#d97741"/><stop offset="100%" stop-color="#1f2937"/></linearGradient></defs><rect width="64" height="64" rx="32" fill="url(#${uid})"/><circle cx="32" cy="32" r="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/><text x="32" y="40" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${ch}</text></svg>`;
+    }
+  }
+
   getAvatarUrl(style, seed) {
-    const baseUrl = "https://api.dicebear.com/7.x";
-    const encodedSeed = encodeURIComponent(seed);
-
-    // Style-specific parameters for consistent look
-    const styleParams = {
-      adventurer: `backgroundColor=ffd5dc,c0aede,d1d4f9`,
-      "big-smile": `backgroundColor=ffd5dc`,
-      personas: ``,
-      "fun-emoji": ``,
-      micah: `backgroundColor=ffd5dc,c0aede`,
-    };
-
-    const params = styleParams[style] || "";
-    return `${baseUrl}/${style}/svg?seed=${encodedSeed}${params ? "&" + params : ""}`;
+    return "";
   }
 
   // --- Tasks Logic ---
@@ -944,6 +945,9 @@ class DailyTracker {
     const views = {
       dashboard: document.getElementById("view-dashboard"),
       tasks: document.getElementById("view-tasks"),
+      goals: document.getElementById("view-goals"),
+      schedule: document.getElementById("view-schedule"),
+      assistant: document.getElementById("view-assistant"),
       daily: document.getElementById("view-daily"),
       settings: document.getElementById("view-settings"),
       analytics: document.getElementById("view-analytics"),
@@ -1024,6 +1028,20 @@ class DailyTracker {
         // Initialize Analytics if needed
         if (viewName === "analytics" && window.analyticsManager) {
           window.analyticsManager.render();
+        }
+
+        if (viewName === "goals" && window.goalsOS) {
+          window.goalsOS.renderGoalsView();
+        }
+        if (viewName === "schedule" && window.plannerOS) {
+          window.plannerOS.renderScheduleView();
+        }
+        if (viewName === "assistant" && window.assistantOS) {
+          window.assistantOS.renderAssistantView();
+        }
+        if (viewName === "daily" && window.goalsOS) {
+          window.goalsOS.renderNowDoingBar();
+          window.goalsOS.renderReflectionCard();
         }
         // Close sidebar on mobile
         this.closeMobileSidebar();
@@ -1802,4 +1820,52 @@ class DailyTracker {
 // Initialize Application
 document.addEventListener("DOMContentLoaded", () => {
   window.app = new DailyTracker();
+
+  // Mobile "More Views" launcher so Goals, Schedule, Assistant, Analytics,
+  // Focus Timer & Achievements are reachable alongside the 5-slot bottom nav.
+  if (!document.getElementById("mobile-more-btn")) {
+    const btn = document.createElement("button");
+    btn.id = "mobile-more-btn";
+    btn.type = "button";
+    btn.className = "mobile-more-btn";
+    btn.setAttribute("aria-label", "All views");
+    btn.innerHTML = `<i data-lucide="layout-grid"></i>`;
+    document.body.appendChild(btn);
+
+    const sheet = document.createElement("div");
+    sheet.id = "mobile-more-sheet";
+    sheet.className = "mobile-more-sheet";
+    sheet.innerHTML = `
+      <div class="mobile-more-backdrop"></div>
+      <div class="mobile-more-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.98rem;">All Views</strong>
+          <button type="button" class="os-btn-sm" id="mobile-more-close">Close</button>
+        </div>
+        <div class="mobile-more-grid">
+          <button type="button" class="mobile-more-item" data-go="goals"><i data-lucide="target"></i><span>Goals</span></button>
+          <button type="button" class="mobile-more-item" data-go="schedule"><i data-lucide="calendar-clock"></i><span>Schedule</span></button>
+          <button type="button" class="mobile-more-item" data-go="assistant"><i data-lucide="bot"></i><span>Assistant</span></button>
+          <button type="button" class="mobile-more-item" data-go="analytics"><i data-lucide="bar-chart-2"></i><span>Analytics</span></button>
+          <button type="button" class="mobile-more-item" data-go="pomodoro"><i data-lucide="timer"></i><span>Focus</span></button>
+          <button type="button" class="mobile-more-item" data-go="achievements"><i data-lucide="trophy"></i><span>Badges</span></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(sheet);
+
+    const close = () => sheet.classList.remove("open");
+    btn.onclick = () => sheet.classList.add("open");
+    sheet.querySelector(".mobile-more-backdrop").onclick = close;
+    sheet.querySelector("#mobile-more-close").onclick = close;
+    sheet.querySelectorAll("[data-go]").forEach((item) => {
+      item.onclick = () => {
+        close();
+        if (window.app && window.app.switchView) {
+          window.app.switchView(item.dataset.go);
+        }
+      };
+    });
+    if (window.lucide) window.lucide.createIcons();
+  }
 });

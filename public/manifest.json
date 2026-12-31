@@ -57,15 +57,6 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshots/dashboard.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Dashboard View"
-    }
-  ],
   "categories": ["productivity", "lifestyle", "utilities"],
   "shortcuts": [
     {
@@ -74,14 +65,24 @@
       "description": "View your productivity dashboard"
     },
     {
-      "name": "Add Task",
-      "url": "/?view=tasks",
-      "description": "Add a new task"
+      "name": "Goals",
+      "url": "/?view=goals",
+      "description": "Daily, weekly, and monthly goals"
     },
     {
-      "name": "Log Hours",
-      "url": "/?view=daily",
-      "description": "Log your daily hours"
+      "name": "Schedule",
+      "url": "/?view=schedule",
+      "description": "Meetings & feasibility planner"
+    },
+    {
+      "name": "Assistant",
+      "url": "/?view=assistant",
+      "description": "Ask AI assistant or search resources"
+    },
+    {
+      "name": "Voice Log",
+      "url": "/?voice=1",
+      "description": "Quick voice command or activity log"
     }
   ]
 }
