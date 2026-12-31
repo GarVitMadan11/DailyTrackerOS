@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -57,3 +60,12 @@ jobs:
           name: pyTron-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Android APK
+          body: Direct installable debug APK for pyTron / DailyTrackerOS (built by GitHub Actions).
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: "true"
