@@ -1,0 +1,13 @@
+{
+  "appId": "com.pytron.dailytrackeros",
+  "appName": "pyTron",
+  "webDir": "public",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

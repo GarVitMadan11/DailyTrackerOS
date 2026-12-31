@@ -104,8 +104,13 @@ class DailyTracker {
   initPWA() {
     this.deferredPrompt = null;
 
-    // Register service worker
-    if ("serviceWorker" in navigator) {
+    // Register service worker (skip inside native Capacitor WebView where assets are bundled locally)
+    const isNativeApp = Boolean(
+      window.Capacitor &&
+      typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform(),
+    );
+    if ("serviceWorker" in navigator && !isNativeApp) {
       navigator.serviceWorker
         .register("/sw.js")
         .then((reg) => console.log("[PWA] Service worker registered"))
